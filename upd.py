@@ -81,15 +81,23 @@ def construir(datos, comando, ruta):
     return comando
 
 
-def limpiar(gestor):
+def limpiar(gestor, testeo=False):
     datos = GESTORES[gestor]
     comandos = datos.get("cleaning")
-    if comandos is None:
-        print(f"{gestor} has no cleaning command")
-        return
-    ruta = shutil.which(datos["executable"])
-    for comando in comandos:
-        subprocess.run(construir(datos, comando, ruta))
+    if testeo:
+        if comandos is None:
+            print(f"{gestor} has no cleaning command")
+            return
+        ruta = shutil.which(datos["executable"])
+        for comando in comandos:
+            print(construir(datos, comando, ruta))
+    else:
+        if comandos is None:
+            print(f"{gestor} has no cleaning command")
+            return
+        ruta = shutil.which(datos["executable"])
+        for comando in comandos:
+            subprocess.run(construir(datos, comando, ruta))
 
 
 def disponibilidad():
@@ -115,41 +123,75 @@ def sustituir(comando, nombre):
     return resultado
 
 
-def ejecutar(gestor, nombres):
+def ejecutar(gestor, nombres, testeo=False):
     datos = GESTORES[gestor]
     ruta = shutil.which(datos["executable"])
     if nombres is None:
-        resultado = subprocess.run(
-            [ruta] + datos["list"][1:], capture_output=True, text=True, encoding="utf-8"
-        )
-        if resultado.returncode not in datos.get("ok_codes", [0]):
-            print(
-                f"{gestor}: failed (exit code {resultado.returncode})", file=sys.stderr
+        if testeo:
+            print([ruta] + datos["list"][1:])
+        else:
+            resultado = subprocess.run(
+                [ruta] + datos["list"][1:],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
             )
-            print(resultado.stderr, file=sys.stderr)
-        elif resultado.stdout.strip() == "":
-            print(f"{gestor}: everything is up to date")
-        else:
-            print(resultado.stdout, end="")
-    elif nombres == []:
-        if datos["update_all"] is None:
-            print(f"{gestor} has no update all")
-        else:
-            for comando in datos["update_all"]:
-                subprocess.run(construir(datos, comando, ruta))
-    else:
-        for nombre in nombres:
-            if datos["check_installed"] is None:
-                comando = sustituir(datos["update_one"], nombre)
-                subprocess.run(construir(datos, comando, ruta))
+            if resultado.returncode not in datos.get("ok_codes", [0]):
+                print(
+                    f"{gestor}: failed (exit code {resultado.returncode})",
+                    file=sys.stderr,
+                )
+                print(resultado.stderr, file=sys.stderr)
+            elif resultado.stdout.strip() == "":
+                print(f"{gestor}: everything is up to date")
             else:
-                comando = sustituir(datos["check_installed"], nombre)
-                comprobacion = subprocess.run([ruta] + comando[1:], capture_output=True)
-                if comprobacion.returncode == 0:
+                print(resultado.stdout, end="")
+    elif nombres == []:
+        if testeo:
+            if datos["update_all"] is None:
+                print(f"{gestor} has no update all")
+            else:
+                for comando in datos["update_all"]:
+                    print(construir(datos, comando, ruta))
+        else:
+            if datos["update_all"] is None:
+                print(f"{gestor} has no update all")
+            else:
+                for comando in datos["update_all"]:
+                    subprocess.run(construir(datos, comando, ruta))
+    else:
+        if testeo:
+            for nombre in nombres:
+                if datos["check_installed"] is None:
+                    comando = sustituir(datos["update_one"], nombre)
+                    print(construir(datos, comando, ruta))
+                else:
+                    comando = sustituir(datos["check_installed"], nombre)
+                    comprobacion = subprocess.run(
+                        [ruta] + comando[1:], capture_output=True
+                    )
+                    print([ruta] + comando[1:])
+                    if comprobacion.returncode == 0:
+                        comando = sustituir(datos["update_one"], nombre)
+                        print(construir(datos, comando, ruta))
+                    else:
+                        print(f"{nombre} is not installed")
+
+        else:
+            for nombre in nombres:
+                if datos["check_installed"] is None:
                     comando = sustituir(datos["update_one"], nombre)
                     subprocess.run(construir(datos, comando, ruta))
                 else:
-                    print(f"{nombre} is not installed")
+                    comando = sustituir(datos["check_installed"], nombre)
+                    comprobacion = subprocess.run(
+                        [ruta] + comando[1:], capture_output=True
+                    )
+                    if comprobacion.returncode == 0:
+                        comando = sustituir(datos["update_one"], nombre)
+                        subprocess.run(construir(datos, comando, ruta))
+                    else:
+                        print(f"{nombre} is not installed")
 
 
 parser = argparse.ArgumentParser(
@@ -234,6 +276,7 @@ parser.add_argument("-a", "--all", action="store_true", help="All managers")
 parser.add_argument(
     "-l", "--clean", action="store_true", help="Clean caches and leftovers"
 )
+parser.add_argument("--debug", action="store_true", help="Testeo")
 
 
 def main():
@@ -272,27 +315,27 @@ def main():
             print(" ")
             print(f"{barra} {gestor.upper()} {barra}")
             print(" ")
-            limpiar(gestor)
+            limpiar(gestor, testeo=args.debug)
             print(" ")
     elif args.all:
         for gestor in disponibles:
             print(" ")
             print(f"{barra} {gestor.upper()} {barra}")
             print(" ")
-            ejecutar(gestor, [])
+            ejecutar(gestor, [], testeo=args.debug)
             print(" ")
     elif all(valor is None for valor in banderas.values()):
         for gestor in disponibles:
             print(" ")
             print(f"{barra} {gestor.upper()} {barra}")
             print(" ")
-            ejecutar(gestor, None)
+            ejecutar(gestor, None, testeo=args.debug)
             print(" ")
     else:
         for gestor, nombres in banderas.items():
             if nombres is not None:
                 if gestor in disponibles:
-                    ejecutar(gestor, nombres)
+                    ejecutar(gestor, nombres, testeo=args.debug)
                 else:
                     print(f"{gestor} not found", file=sys.stderr)
                     if "hint" in GESTORES[gestor]:
