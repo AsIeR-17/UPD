@@ -48,6 +48,11 @@ upd -a              Update all managers
 - `-r` | cargo
 - `-t` | apt
 
+## Extra functions
+
+- `--clean` | Clears cache and leftover files 
+- `--debug` | Tests the outputs without running anny command, just printing the commands it would execute
+
 ## Known issues
 
 - If a manager fails while listing updates, the error is printed but upd still exits with code 0.

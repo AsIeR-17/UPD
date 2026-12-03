@@ -272,11 +272,10 @@ parser.add_argument(
     metavar="ID",
 )
 parser.add_argument("-a", "--all", action="store_true", help="All managers")
-
+parser.add_argument("--clean", action="store_true", help="Clean caches and leftovers")
 parser.add_argument(
-    "-l", "--clean", action="store_true", help="Clean caches and leftovers"
+    "--debug", action="store_true", help="Test the output without running any commands"
 )
-parser.add_argument("--debug", action="store_true", help="Test the output without running any commands")
 
 
 def main():
