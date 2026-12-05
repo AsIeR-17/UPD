@@ -52,7 +52,7 @@ upd -a              Update all managers
 
 - `--clean` | Clears cache and leftover files 
 - `--debug` | Tests the outputs without running any command, just printing the commands it would execute
-- `--disable` | Skips the given managers
+- `--skip` | Skips the given managers
 
 ## Known issues
 
