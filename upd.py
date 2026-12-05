@@ -100,9 +100,11 @@ def limpiar(gestor, testeo=False):
             subprocess.run(construir(datos, comando, ruta))
 
 
-def disponibilidad():
+def disponibilidad(excluidos=()):
     disponibles = []
     for gestor, datos in GESTORES.items():
+        if gestor in excluidos:
+            continue
         if shutil.which(datos["executable"]) is None:
             continue
         if datos["existencia"] is not None:
@@ -276,6 +278,14 @@ parser.add_argument("--clean", action="store_true", help="Clean caches and lefto
 parser.add_argument(
     "--debug", action="store_true", help="Test the output without running any commands"
 )
+parser.add_argument(
+    "--skip",
+    nargs="+",
+    choices=list(GESTORES),
+    default=[],
+    metavar="NAME",
+    help="Manually skip managers",
+)
 
 
 def main():
@@ -283,7 +293,7 @@ def main():
 
     hubo_error = False
 
-    disponibles = disponibilidad()
+    disponibles = disponibilidad(args.skip)
 
     RESET = "\033[0m"
     VERDE = "\033[32m"
@@ -333,7 +343,10 @@ def main():
     else:
         for gestor, nombres in banderas.items():
             if nombres is not None:
-                if gestor in disponibles:
+                if gestor in args.skip:
+                    print(f"{gestor} was skipped", file=sys.stderr)
+                    hubo_error = True
+                elif gestor in disponibles:
                     ejecutar(gestor, nombres, testeo=args.debug)
                 else:
                     print(f"{gestor} not found", file=sys.stderr)

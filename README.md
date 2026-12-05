@@ -4,8 +4,8 @@
 
 # UPD
 
-Built for people who use varius package managers, this program unites all of them in one easy to use CLI tool.
-By default calling it show you automatically every package manager you have and its outdates packages. Letting you update everything at your convenience
+Built for people who use various package managers, this program unites all of them in one easy to use CLI tool.
+By default calling it show you automatically every package manager you have and its outdated packages. Letting you update everything at your convenience
 
 
 ## Why upd?
@@ -51,7 +51,8 @@ upd -a              Update all managers
 ## Extra functions
 
 - `--clean` | Clears cache and leftover files 
-- `--debug` | Tests the outputs without running anny command, just printing the commands it would execute
+- `--debug` | Tests the outputs without running any command, just printing the commands it would execute
+- `--disable` | Skips the given managers
 
 ## Known issues
 
@@ -60,7 +61,7 @@ upd -a              Update all managers
 ## Future
 
 - Working on adding much more managers 
-- Preparing for adding Mac compatability
+- Preparing for adding Mac compatibility
 - Testing on Linux
 
 ## License
