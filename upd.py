@@ -252,7 +252,7 @@ parser.add_argument(
     dest="n",
     nargs="*",
     default=None,
-    help="npm global packages",
+    help="Npm global packages",
     metavar="ID",
 )
 parser.add_argument(
@@ -270,7 +270,7 @@ parser.add_argument(
     dest="apt",
     nargs="*",
     default=None,
-    help="apt packages",
+    help="Apt packages",
     metavar="ID",
 )
 parser.add_argument("-a", "--all", action="store_true", help="All managers")
