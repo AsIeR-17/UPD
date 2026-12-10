@@ -22,6 +22,7 @@ UPD starts by showing you what's outdated by letting you choose in case you don'
 - Npm
 - Cargo (Needs cargo-update to work)
 - Apt (Untested)
+- Homebrew (Untested)
 
 ## Requirements
 
@@ -47,6 +48,7 @@ upd -a              Update all managers
 - `-n` | npm
 - `-r` | cargo
 - `-t` | apt
+- `-b` | homebrew
 
 ## Extra functions
 
@@ -61,8 +63,7 @@ upd -a              Update all managers
 ## Future
 
 - Working on adding much more managers 
-- Preparing for adding Mac compatibility
-- Testing on Linux
+- Looking for help to test it on Linux and Mac
 
 ## License
 

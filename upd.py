@@ -69,6 +69,16 @@ GESTORES = {
         "sudo": True,
         "cleaning": [["apt", "autoremove"], ["apt", "clean"]],
     },
+    "brew": {
+        "executable": "brew",
+        "list": ["brew", "outdated"],
+        "update_all": [["brew", "update"], ["brew", "upgrade"]],
+        "update_one": ["brew", "upgrade", "{name}"],
+        "check_installed": ["brew", "list", "--versions", "{name}"],
+        "existencia": None,
+        "cleaning": [["brew", "cleanup"], ["brew", "autoremove"]],
+        "no_brew": True,
+    },
 }
 
 
@@ -106,6 +116,9 @@ def disponibilidad(excluidos=()):
         if gestor in excluidos:
             continue
         if shutil.which(datos["executable"]) is None:
+            continue
+        if datos.get("no_root") and sys.platform != "win32" and os.geteuid() == 0:
+            print(f"{gestor} skipped: cannot run as root", file=sys.stderr)
             continue
         if datos["existencia"] is not None:
             comando = [datos["executable"]] + datos["existencia"][1:]
@@ -265,15 +278,24 @@ parser.add_argument(
     metavar="ID",
 )
 parser.add_argument(
-    "-t",
+    "-a",
     "--apt",
-    dest="apt",
+    dest="a",
     nargs="*",
     default=None,
     help="Apt packages",
     metavar="ID",
 )
-parser.add_argument("-a", "--all", action="store_true", help="All managers")
+parser.add_argument(
+    "-b",
+    "--brew",
+    dest="b",
+    nargs="*",
+    default=None,
+    help="Homebrew packages",
+    metavar="ID",
+)
+parser.add_argument("--all", action="store_true", help="All managers")
 parser.add_argument("--clean", action="store_true", help="Clean caches and leftovers")
 parser.add_argument(
     "--debug", action="store_true", help="Test the output without running any commands"
@@ -314,7 +336,8 @@ def main():
         "choco": args.c,
         "npm": args.n,
         "cargo": args.r,
-        "apt": args.apt,
+        "apt": args.a,
+        "brew": args.b,
     }
 
     barra = color("====", VERDE)
