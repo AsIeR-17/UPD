@@ -79,6 +79,15 @@ GESTORES = {
         "cleaning": [["brew", "cleanup"], ["brew", "autoremove"]],
         "no_brew": True,
     },
+    "flatpak": {
+        "executable": "flatpak",
+        "list": ["flatpak", "remote-ls", "--updates"],
+        "update_all": [["flatpak", "update", "-y"]],
+        "update_one": ["flatpak", "update", "-y", "{name}"],
+        "check_installed": ["flatpak", "info", "{name}"],
+        "existencia": None,
+        "cleaning": [["flatpak", "uninstall", "--unused", "-y"]],
+    },
 }
 
 
@@ -295,6 +304,15 @@ parser.add_argument(
     help="Homebrew packages",
     metavar="ID",
 )
+parser.add_argument(
+    "-f",
+    "--flatpak",
+    dest="f",
+    nargs="*",
+    default=None,
+    help="Flatpak packages",
+    metavar="ID",
+)
 parser.add_argument("--all", action="store_true", help="All managers")
 parser.add_argument("--clean", action="store_true", help="Clean caches and leftovers")
 parser.add_argument(
@@ -338,6 +356,7 @@ def main():
         "cargo": args.r,
         "apt": args.a,
         "brew": args.b,
+        "flatpak": args.f,
     }
 
     barra = color("====", VERDE)

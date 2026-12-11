@@ -23,6 +23,7 @@ UPD starts by showing you what's outdated by letting you choose in case you don'
 - Cargo (Needs cargo-update to work)
 - Apt (Untested)
 - Homebrew (Untested)
+- Flatpak (Untested)
 
 ## Requirements
 
@@ -49,6 +50,7 @@ upd -a              Update all managers
 - `-r` | cargo
 - `-t` | apt
 - `-b` | homebrew
+- `-f` | flatpak
 
 ## Extra functions
 
